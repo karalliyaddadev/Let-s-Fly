@@ -8,20 +8,11 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { useInquiry } from "@/components/inquiry/InquiryProvider";
 import { heroSlides } from "@/data/home";
-import { apiUrl } from "@/lib/api-url";
+import type { AdminSlide } from "@/lib/hero-api";
 
 const AUTOPLAY_MS = 2000;
 
 type Slide = { desktop: string; mobile: string; title: string; link: string; optimized: boolean };
-
-interface AdminSlide {
-  id: string;
-  title: string;
-  link: string;
-  active: boolean;
-  desktop: string;
-  mobile: string;
-}
 
 // The built-in slides: static image paths the Next optimizer can handle.
 const staticSlides: Slide[] = heroSlides.map((s) => ({
@@ -32,40 +23,24 @@ const staticSlides: Slide[] = heroSlides.map((s) => ({
   optimized: true,
 }));
 
-export function HeroSlider() {
+// R2 uploads go through the Next image optimizer too (allowed in next.config.ts), so phones get a small photo.
+const optimizable = (src: string) => src.startsWith("/") || /^https:\/\/[^/]+\.r2\.dev\//.test(src);
+
+const fromAdmin = (s: AdminSlide): Slide => ({
+  desktop: s.desktop,
+  mobile: s.mobile,
+  title: s.title,
+  link: s.link,
+  optimized: optimizable(s.desktop) && optimizable(s.mobile),
+});
+
+/** `cmsSlides` come from the server (lib/hero-api.ts). With none, the built-in slides show. */
+export function HeroSlider({ cmsSlides = [] }: { cmsSlides?: AdminSlide[] }) {
   const [index, setIndex] = useState(0);
-  const [slides, setSlides] = useState<Slide[]>(staticSlides);
+  const slides = cmsSlides.length ? cmsSlides.map(fromAdmin) : staticSlides;
   const count = slides.length;
   const hasLinks = slides.some((s) => s.link);
   const { openInquiry } = useInquiry();
-
-  // CMS-managed slides replace the built-in set once they load. If the API is
-  // unreachable or has nothing usable, visitors keep the static slides.
-  useEffect(() => {
-    let cancelled = false;
-    fetch(apiUrl("/hero"))
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: unknown) => {
-        if (cancelled || !data || typeof data !== "object") return;
-        const raw = (data as { slides?: unknown }).slides;
-        if (!Array.isArray(raw)) return;
-        const usable = (raw as AdminSlide[]).filter((s) => s && s.active && s.desktop && s.mobile);
-        if (!usable.length) return;
-        setSlides(usable.map((s) => ({
-          desktop: s.desktop,
-          mobile: s.mobile,
-          title: s.title,
-          link: s.link,
-          // Local static paths go through next/image; R2/remote and data URLs use plain <img>.
-          optimized: s.desktop.startsWith("/") && s.mobile.startsWith("/"),
-        })));
-        setIndex(0);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   // Slides change on their own; there are no controls.
   useEffect(() => {
@@ -108,14 +83,14 @@ export function HeroSlider() {
         ) : (
           // Admin uploads are R2 HTTPS URLs (or legacy base64 WebP), so both files are
           // stacked and swapped in CSS at the same 40rem breakpoint as <picture>.
-          // next/image optimizes static local paths only (see optimized flag above).
+          // Only data URLs (old base64 uploads) land here; see `optimizable` above.
           <>
             <img alt={s.title} className={`hidden min-[40rem]:block absolute inset-0 h-full w-full ${layer}`} loading={first ? "eager" : "lazy"} src={s.desktop} />
             <img alt={s.title} className={`block min-[40rem]:hidden absolute inset-0 h-full w-full ${layer}`} loading={first ? "eager" : "lazy"} src={s.mobile} />
           </>
         );
         return s.link ? (
-          <a key={`${s.title}-${i}`} className="absolute inset-0" href={s.link}>{content}</a>
+          <a key={`${s.title}-${i}`} className="absolute inset-0" href={s.link} aria-label={s.title || "See this holiday"}>{content}</a>
         ) : (
           <Fragment key={`${s.title}-${i}`}>{content}</Fragment>
         );

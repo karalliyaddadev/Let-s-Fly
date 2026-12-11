@@ -52,6 +52,10 @@ export function Testimonials() {
         <div
           data-reveal="120"
           ref={ref}
+          // Focusable so keyboard users can scroll the reviews with the arrow keys.
+          tabIndex={0}
+          role="region"
+          aria-label="Customer reviews"
           className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto px-4 pb-2 lg:mx-0 lg:scroll-px-0 lg:px-0"
         >
           {reviews.map((r) => (
@@ -60,7 +64,7 @@ export function Testimonials() {
               className="flex w-[85vw] max-w-[384px] flex-none snap-start flex-col gap-[18px] rounded-xl border border-sand-300 bg-white p-7 sm:w-[384px] sm:p-8 transition-colors duration-300 hover:border-ocean-600/50"
             >
               <div className="flex items-center justify-between">
-                <div className="flex gap-0.5 text-ocean-600" aria-label="5 out of 5 stars">
+                <div className="flex gap-0.5 text-ocean-600" role="img" aria-label="5 out of 5 stars">
                   {Array.from({ length: 5 }, (_, i) => (
                     <Icon key={i} name="star" size={22} fill />
                   ))}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HeroSlider } from "@/components/home/HeroSlider";
+import { getHeroSlides } from "@/lib/hero-api";
 import { AboutIntro } from "@/components/home/AboutIntro";
 import { AirlinePartners } from "@/components/home/AirlinePartners";
 import { LatestPackages } from "@/components/home/LatestPackages";
@@ -13,10 +14,11 @@ import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
 // The home page's own address is "/" ("./" here would resolve to /index).
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const cmsSlides = await getHeroSlides();
   return (
     <>
-      <HeroSlider />
+      <HeroSlider cmsSlides={cmsSlides} />
       <LatestPackages />
       <ServicesGrid />
       <AboutIntro />
