@@ -1,10 +1,12 @@
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { Placeholder } from "@/components/ui/Placeholder";
 import { bookingPortals } from "@/data/site";
 import { portalSteps } from "@/data/flights";
 import type { AirTicketContent } from "@/lib/air-tickets-api";
+
+/** Shown until a photo is uploaded in the CMS (Air Tickets tab). */
+const DEFAULT_PHOTO = "/images/about/vision.jpg";
 
 function toTelHref(phone: string) {
   const cleaned = phone.replace(/[^\d+]/g, "");
@@ -17,11 +19,14 @@ export function PortalCard({ content }: { content: AirTicketContent }) {
   return (
     <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-sand-300 bg-white shadow-lf-lg lg:grid-cols-[1fr_1.35fr]">
       <div className="relative min-h-[220px] bg-sand-100 p-6">
-        {content.photo ? (
-          <Image src={content.photo} alt="" fill sizes="(min-width: 1024px) 520px, 100vw" className="object-cover" priority />
-        ) : (
-          <Placeholder label="PHOTO" className="absolute inset-0 rounded-none border-0" />
-        )}
+        <Image
+          src={content.photo || DEFAULT_PHOTO}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 520px, 100vw"
+          className="object-cover"
+          priority
+        />
         <span className="absolute bottom-5 left-5 flex items-center gap-2 rounded-full bg-white px-3.5 py-2 text-small font-semibold text-ink-900 shadow-lf-md">
           <span className="flex size-5 items-center justify-center rounded-full bg-ocean-600 text-white">
             <Icon name="check" size={14} />
