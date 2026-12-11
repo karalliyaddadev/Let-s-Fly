@@ -36,7 +36,7 @@ export function PortalCard({ content }: { content: AirTicketContent }) {
       </div>
       <div className="flex flex-col gap-5 p-6 sm:p-10">
         <span className="self-start rounded-full bg-sand-50 px-3 py-1 text-caption text-ocean-600">
-          Self-booking � By Let&apos;s Fly.lk
+          Self-booking · By Let&apos;s Fly.lk
         </span>
         <div className="flex flex-col gap-2">
           <h2 className="text-h3">{content.title}</h2>

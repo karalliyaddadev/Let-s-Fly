@@ -40,7 +40,7 @@ export default async function AirTicketsPage() {
         <Container className="flex flex-col gap-8">
           <div data-reveal className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
             <SectionHeading eyebrow="Popular routes" title="Top fares from Colombo" />
-            <p className="text-caption font-normal text-ink-400">Return fares per person, incl. taxes � Prices indicative</p>
+            <p className="text-caption font-normal text-ink-400">Return fares per person, incl. taxes · Prices indicative</p>
           </div>
           <FareGrid fares={routes} />
         </Container>
