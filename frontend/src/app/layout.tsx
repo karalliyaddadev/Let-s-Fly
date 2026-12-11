@@ -9,6 +9,7 @@ import { MobileReveal } from "@/components/layout/MobileReveal";
 import { InquiryProvider } from "@/components/inquiry/InquiryProvider";
 import { ConsentProvider } from "@/components/consent/ConsentProvider";
 import { siteUrl } from "@/data/site";
+import { baseOpenGraph, travelAgencyJsonLd } from "@/lib/seo";
 import { ThemeProvider } from "./theme-provider";
 import "./globals.css";
 
@@ -47,6 +48,9 @@ export const metadata: Metadata = {
   icons: {
     icon: "/images/letsflylogo.ico",
   },
+  // Share previews: app/opengraph-image.jpg is the picture for pages without a photo of their own.
+  openGraph: baseOpenGraph,
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -71,6 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </noscript>
       </head>
       <body className="min-h-screen bg-surface" suppressHydrationWarning>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(travelAgencyJsonLd) }} />
         <ThemeProvider>
           <ConsentProvider>
             <InquiryProvider>

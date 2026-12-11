@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { HeroSlider } from "@/components/home/HeroSlider";
 import { AboutIntro } from "@/components/home/AboutIntro";
 import { AirlinePartners } from "@/components/home/AirlinePartners";
@@ -8,6 +9,9 @@ import { HowItWorks } from "@/components/home/HowItWorks";
 import { Testimonials } from "@/components/home/Testimonials";
 import { CtaBand } from "@/components/layout/CtaBand";
 import { RevealOnScroll } from "@/components/ui/RevealOnScroll";
+
+// The home page's own address is "/" ("./" here would resolve to /index).
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function HomePage() {
   return (

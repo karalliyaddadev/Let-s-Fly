@@ -1,3 +1,4 @@
+import { withShareImage } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -14,7 +15,7 @@ export const dynamicParams = true;
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">): Promise<Metadata> {
   const project = await loadProject((await params).slug);
-  return project ? { title: project.title, description: project.summary } : {};
+  return project ? withShareImage({ title: project.title, description: project.summary }, project.gallery?.[0] || project.image) : {};
 }
 
 export default async function ProjectPage({ params }: PageProps<"/projects/[slug]">) {

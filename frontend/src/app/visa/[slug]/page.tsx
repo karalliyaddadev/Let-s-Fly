@@ -1,3 +1,4 @@
+import { withShareImage } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -15,7 +16,7 @@ import { getVisaBySlug } from "@/lib/visa-api";
 export async function generateMetadata({ params }: PageProps<"/visa/[slug]">): Promise<Metadata> {
   const visa = await getVisaBySlug((await params).slug);
   if (!visa) return {};
-  return { title: `${visa.city} Visa`, description: visa.summary || undefined };
+  return withShareImage({ title: `${visa.city} Visa`, description: visa.summary || undefined }, visa.image);
 }
 
 export default async function VisaDetailPage({ params }: PageProps<"/visa/[slug]">) {

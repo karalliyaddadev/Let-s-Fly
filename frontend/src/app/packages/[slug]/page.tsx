@@ -1,3 +1,4 @@
+import { withShareImage } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
@@ -21,10 +22,10 @@ export async function generateMetadata({ params }: PageProps<"/packages/[slug]">
   const { slug } = await params;
   const pkg = await getPackageBySlug(slug);
   if (!pkg) return {};
-  return {
-    title: pkg.title,
-    description: `${durationLabel(pkg)} from ${formatLKR(pkg.price)} per person. ${pkg.overview?.summary ?? ""}`.trim(),
-  };
+  return withShareImage(
+    { title: pkg.title, description: `${durationLabel(pkg)} from ${formatLKR(pkg.price)} per person. ${pkg.overview?.summary ?? ""}`.trim() },
+    pkg.gallery?.[0] || pkg.image,
+  );
 }
 
 export default async function PackagePage({ params }: PageProps<"/packages/[slug]">) {
