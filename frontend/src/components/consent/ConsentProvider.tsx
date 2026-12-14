@@ -31,6 +31,15 @@ type ConsentContextValue = {
 
 const ConsentContext = createContext<ConsentContextValue | null>(null);
 
+/** Hostname never changes per render, so an empty subscribe is enough. */
+function subscribeNoop() {
+  return () => {};
+}
+
+function getCmsHostname() {
+  return typeof window === "undefined" ? "" : window.location.hostname;
+}
+
 export function useConsent() {
   const ctx = useContext(ConsentContext);
   if (!ctx) throw new Error("useConsent must be used inside <ConsentProvider>");
@@ -45,8 +54,11 @@ export function ConsentProvider({ children }: { children: React.ReactNode }) {
   const consent = useSyncExternalStore(subscribeConsent, getConsent, getServerConsent);
   const [settingsOpen, setSettingsOpen] = useState(false);
   // The CMS portal (and its login screen) never shows the consent UI — it is staff-only.
+  // Check the hostname too: cms.letsfly.lk/ rewrites to /login while the browser pathname stays "/".
   const pathname = usePathname() ?? "";
-  const onPortal = pathname === "/cms" || pathname.startsWith("/cms/") || pathname === "/login" || pathname.startsWith("/login/");
+  const hostname = useSyncExternalStore(subscribeNoop, getCmsHostname, () => "");
+  const onCmsHost = hostname === "cms.letsfly.lk" || hostname.startsWith("cms.");
+  const onPortal = onCmsHost || pathname === "/cms" || pathname.startsWith("/cms/") || pathname === "/login" || pathname.startsWith("/login/");
 
   const save = useCallback((choices: Choices) => {
     saveConsent(choices);
