@@ -304,7 +304,7 @@ export default function LoginForm() {
               </div>
               <h3>Accounts Management</h3>
               <p>Manage financial records, invoices and accounting operations.</p>
-              <a className="sys-link" href="https://accounts.example.com">
+              <a className="sys-link" href="https://erp.webmotech.com/login">
                 Access Accounts
                 <svg
                   width="16"
